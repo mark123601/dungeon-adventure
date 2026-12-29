@@ -4,6 +4,9 @@ from level import DUNGEON_MAP
 
 class Player:
     def __init__(self, x, y):
+       self.start_x = x
+       self.start_y = y
+       
        self.x = x
        self.y = y
        
@@ -70,3 +73,6 @@ class Player:
         center_y = self.y + self.height // 2
 
         return self.get_tile_at(center_x, center_y) == 2
+    def reset(self):
+        self.x = self.start_x
+        self.y = self.start_y

@@ -9,7 +9,10 @@ from settings import (
     TILE_SIZE,
     WALL_COLOR,
     FLOOR_COLOR,
-    EXIT_COLOR
+    EXIT_COLOR,
+    VICTORY_FONT_SIZE,
+    VICTORY_MESSAGE,
+    VICTORY_TEXT_COLOR
 )
 from level import (DUNGEON_MAP)
 
@@ -34,6 +37,17 @@ def draw_map(screen):
 def main():
     pygame.init()
 
+    font = pygame.font.Font(None, VICTORY_FONT_SIZE)
+
+    victory_text = font.render(VICTORY_MESSAGE, True, VICTORY_TEXT_COLOR)
+
+    text_width = victory_text.get_width()
+    text_height = victory_text.get_height()
+
+    text_x = (SCREEN_WIDTH // 2 ) - (text_width // 2)
+    text_y = (SCREEN_HEIGHT // 2 ) - (text_height // 2)
+
+    
     screen = pygame.display.set_mode(
         (SCREEN_WIDTH, SCREEN_HEIGHT)
     )
@@ -41,6 +55,7 @@ def main():
     pygame.display.set_caption(WINDOW_TITLE)
     clock = pygame.time.Clock()
     running = True
+    game_won = False
     
     player = Player(TILE_SIZE, TILE_SIZE)
     
@@ -48,21 +63,31 @@ def main():
      #loop, mis uuendab ekraani ja kontollib keybordi keyid nagu ESC paneb mängu kinni
     
     while running:
+        
         for event in pygame.event.get():
+            
             if event.type == pygame.QUIT:
                 running = False
 
-            if event.type == pygame.KEYDOWN:
+            elif event.type == pygame.KEYDOWN:
+                
                 if event.key == pygame.K_ESCAPE:
                     running = False
+
+                elif event.key == pygame.K_r:
+                    
+                    if game_won:
+                        player.reset()
+                        game_won = False
         player.movement()
-        if player.reached_exit():
-            print("Level Completed!")
-            running = False
         
+        if player.reached_exit():
+            game_won = True
         screen.fill(BACKGROUND_COLOR)
         draw_map(screen)
         player.draw(screen)
+        if game_won == True:
+            screen.blit(victory_text,(text_x, text_y))
         pygame.display.flip()
         clock.tick(FPS)
     pygame.quit()
