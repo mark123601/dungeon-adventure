@@ -1,4 +1,5 @@
 import pygame
+from enemy import (Enemy)
 from player import (Player)
 from settings import (
     SCREEN_WIDTH,
@@ -14,7 +15,11 @@ from settings import (
     VICTORY_MESSAGE,
     VICTORY_TEXT_COLOR,
     RESTART_MESSAGE,
-    RESTART_MESSAGE_COLOR
+    RESTART_MESSAGE_COLOR,
+    ENEMY_START_POSITION,
+    HEALTH_COLOR,
+    HEALTH_BAR_WIDTH,
+    HEALTH_BAR_HEIGHT 
 )
 from level import (DUNGEON_MAP)
 
@@ -40,6 +45,7 @@ def main():
     pygame.init()
 
     font = pygame.font.Font(None, VICTORY_FONT_SIZE)
+    health_font = pygame.font.Font(None, 28)
 
     victory_text = font.render(VICTORY_MESSAGE, True, VICTORY_TEXT_COLOR)
     restart_text = font.render(RESTART_MESSAGE, True, RESTART_MESSAGE_COLOR)
@@ -64,6 +70,9 @@ def main():
     game_won = False
     
     player = Player(TILE_SIZE, TILE_SIZE)
+    player_hit = False
+
+    enemy = Enemy(ENEMY_START_POSITION[0], ENEMY_START_POSITION[1])
     
     
      #loop, mis uuendab ekraani ja kontollib keybordi keyid nagu ESC paneb mängu kinni
@@ -85,18 +94,32 @@ def main():
                     if game_won:
                         player.reset()
                         game_won = False
+                        player_hit = False
         
         
         if player.reached_exit():
             game_won = True
-        if not player.reached_exit():
+        if not game_won():
             player.movement()
+        if enemy.collide_with_player(player):
+            if not player_hit:
+                player.health -= 10
+                player_hit = True
+
+        else:
+            player_hit = False
+        health_text1 = f"Health: {player.health}"
+        health_text = health_font.render(health_text1, True, HEALTH_COLOR)
         screen.fill(BACKGROUND_COLOR)
         draw_map(screen)
         player.draw(screen)
+        enemy.draw(screen)
+        screen.blit(health_text, (20, 20))
+       
         if game_won == True:
             screen.blit(victory_text,(text_x, text_y))
             screen.blit(restart_text,(restart_x, restart_y))
+            
         pygame.display.flip()
         clock.tick(FPS)
     pygame.quit()
