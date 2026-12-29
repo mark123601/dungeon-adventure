@@ -10,3 +10,6 @@ __pycache__/
 
 # Operating system files
 .DS_Store
+
+# VS Code Code Runner temporary file
+tempCodeRunnerFile.py
