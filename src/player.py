@@ -64,4 +64,9 @@ class Player:
         if self.get_tile_at(right, bottom) == 1:
             return True
 
-        return False    
+        return False 
+    def reached_exit(self):
+        center_x = self.x + self.width // 2
+        center_y = self.y + self.height // 2
+
+        return self.get_tile_at(center_x, center_y) == 2

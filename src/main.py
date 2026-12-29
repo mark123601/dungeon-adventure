@@ -8,7 +8,8 @@ from settings import (
     BACKGROUND_COLOR,
     TILE_SIZE,
     WALL_COLOR,
-    FLOOR_COLOR
+    FLOOR_COLOR,
+    EXIT_COLOR
 )
 from level import (DUNGEON_MAP)
 
@@ -21,6 +22,9 @@ def draw_map(screen):
 
             elif tile == 0:
                 tile_color = FLOOR_COLOR
+
+            elif tile == 2:
+                tile_color = EXIT_COLOR
 
             x = column_index * TILE_SIZE
             y = row_index * TILE_SIZE
@@ -52,6 +56,10 @@ def main():
                 if event.key == pygame.K_ESCAPE:
                     running = False
         player.movement()
+        if player.reached_exit():
+            print("Level Completed!")
+            running = False
+        
         screen.fill(BACKGROUND_COLOR)
         draw_map(screen)
         player.draw(screen)
