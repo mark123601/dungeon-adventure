@@ -12,7 +12,9 @@ from settings import (
     EXIT_COLOR,
     VICTORY_FONT_SIZE,
     VICTORY_MESSAGE,
-    VICTORY_TEXT_COLOR
+    VICTORY_TEXT_COLOR,
+    RESTART_MESSAGE,
+    RESTART_MESSAGE_COLOR
 )
 from level import (DUNGEON_MAP)
 
@@ -40,6 +42,7 @@ def main():
     font = pygame.font.Font(None, VICTORY_FONT_SIZE)
 
     victory_text = font.render(VICTORY_MESSAGE, True, VICTORY_TEXT_COLOR)
+    restart_text = font.render(RESTART_MESSAGE, True, RESTART_MESSAGE_COLOR)
 
     text_width = victory_text.get_width()
     text_height = victory_text.get_height()
@@ -47,6 +50,9 @@ def main():
     text_x = (SCREEN_WIDTH // 2 ) - (text_width // 2)
     text_y = (SCREEN_HEIGHT // 2 ) - (text_height // 2)
 
+    restart_x = (SCREEN_WIDTH // 2) - (restart_text.get_width() // 2 )
+    restart_y = text_y + text_height + 12
+ 
     
     screen = pygame.display.set_mode(
         (SCREEN_WIDTH, SCREEN_HEIGHT)
@@ -79,15 +85,18 @@ def main():
                     if game_won:
                         player.reset()
                         game_won = False
-        player.movement()
+        
         
         if player.reached_exit():
             game_won = True
+        if not player.reached_exit():
+            player.movement()
         screen.fill(BACKGROUND_COLOR)
         draw_map(screen)
         player.draw(screen)
         if game_won == True:
             screen.blit(victory_text,(text_x, text_y))
+            screen.blit(restart_text,(restart_x, restart_y))
         pygame.display.flip()
         clock.tick(FPS)
     pygame.quit()
